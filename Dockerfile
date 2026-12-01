@@ -1,9 +1,9 @@
-FROM maven:3.9.7-eclipse-temurin-22-alpine AS builder
+FROM maven:3.9.7-eclipse-temurin-24-alpine AS builder
 WORKDIR /app
 COPY . .
 RUN mvn clean package -DskipTests
 
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:24-jre
 WORKDIR /app
 COPY --from=builder /app/target/*.jar /app/app.jar
 EXPOSE 8080
