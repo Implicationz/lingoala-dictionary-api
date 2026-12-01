@@ -1,11 +1,13 @@
 package com.lingosphinx.dictionary.service;
 
+import com.lingosphinx.dictionary.domain.Dictionary;
 import com.lingosphinx.dictionary.domain.DictionaryHeadword;
 import com.lingosphinx.dictionary.dto.DictionaryDto;
 import com.lingosphinx.dictionary.dto.DictionaryHeadwordDto;
 import com.lingosphinx.dictionary.exception.ResourceNotFoundException;
 import com.lingosphinx.dictionary.mapper.DictionaryMapper;
 import com.lingosphinx.dictionary.repository.DictionaryRepository;
+import com.lingosphinx.dictionary.repository.DictionarySpecifications;
 import com.lingosphinx.dictionary.utility.EntitySyncUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -42,9 +44,15 @@ public class DictionaryServiceImpl implements DictionaryService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<DictionaryDto> readAll() {
-        log.info("Reading all dictionarys");
-        return dictionaryRepository.findAll().stream()
+    public List<DictionaryDto> readAll(List<String> names) {
+        List<Dictionary> dictionaries;
+        if (names != null && !names.isEmpty()) {
+            dictionaries = dictionaryRepository.findAll(DictionarySpecifications.nameIn(names));
+        } else {
+            dictionaries = dictionaryRepository.findAll();
+        }
+        log.info("Reading all dictionaries with name filter: {}", names);
+        return dictionaries.stream()
                 .map(dictionaryMapper::toDto)
                 .toList();
     }

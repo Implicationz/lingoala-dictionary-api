@@ -20,7 +20,7 @@ public class DictionaryHeadwordImportServiceImpl implements DictionaryHeadwordIm
     private final DictionaryHeadwordRepository dictionaryHeadwordRepository;
     private final DictionaryEntryRepository dictionaryEntryRepository;
     private final LexemeRepository lexemeRepository;
-    private final WordRepository wordRepository;
+    private final LexiconRepository lexiconRepository;
     private final PartOfSpeechRepository partOfSpeechRepository;
     private final WordFormRepository wordFormRepository;
     private final FormRepository formRepository;
@@ -69,18 +69,18 @@ public class DictionaryHeadwordImportServiceImpl implements DictionaryHeadwordIm
     }
 
     private Lexeme processLexeme(Lexeme lexeme) {
-        var word = processWord(lexeme.getWord());
+        var lexicon = processLexicon(lexeme.getLexicon());
         var partOfSpeech = processPartOfSpeech(lexeme.getPartOfSpeech());
 
         var existing = lexemeRepository
-                .findByWordAndPartOfSpeech(word, partOfSpeech)
+                .findByLexiconAndNotationAndPartOfSpeech(lexicon, lexeme.getNotation(), partOfSpeech)
                 .orElse(null);
 
         if (existing != null) {
             return existing;
         }
 
-        lexeme.setWord(word);
+        lexeme.setLexicon(lexicon);
         lexeme.setPartOfSpeech(partOfSpeech);
         lexeme.setWordForms(
                 lexeme.getWordForms().stream()
@@ -90,10 +90,10 @@ public class DictionaryHeadwordImportServiceImpl implements DictionaryHeadwordIm
         return lexemeRepository.save(lexeme);
     }
 
-    private Word processWord(Word word) {
-        return wordRepository
-                .findByLanguageAndNotation(word.getLanguage(), word.getNotation())
-                .orElseGet(() -> wordRepository.save(word));
+    private Lexicon processLexicon(Lexicon lexicon) {
+        return lexiconRepository
+                .findByLanguage(lexicon.getLanguage())
+                .orElseGet(() -> lexiconRepository.save(lexicon));
     }
 
     private PartOfSpeech processPartOfSpeech(PartOfSpeech pos) {
@@ -103,10 +103,8 @@ public class DictionaryHeadwordImportServiceImpl implements DictionaryHeadwordIm
     }
 
     private WordForm processWordForm(Lexeme lexeme, WordForm wordForm) {
-        var word = processWord(wordForm.getWord());
         var form = processForm(wordForm.getForm());
         wordForm.setLexeme(lexeme);
-        wordForm.setWord(word);
         wordForm.setForm(form);
         return wordForm;
     }

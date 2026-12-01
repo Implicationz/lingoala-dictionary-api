@@ -31,8 +31,8 @@ public class DictionaryController {
     }
 
     @GetMapping
-    public ResponseEntity<List<DictionaryDto>> readAll() {
-        return ResponseEntity.ok(dictionaryService.readAll());
+    public ResponseEntity<List<DictionaryDto>> readAll(@RequestParam(required = false) List<String> names) {
+        return ResponseEntity.ok(dictionaryService.readAll(names));
     }
 
     @PutMapping("/{id}")

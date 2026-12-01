@@ -5,7 +5,8 @@ import lombok.*;
 
 @Entity
 @Table(
-        uniqueConstraints = @UniqueConstraint(columnNames = {"lexeme_id", "form_id"})
+        indexes = @Index(name = "idx_word_form_notation", columnList = "notation, lexeme_id, form_id"),
+        uniqueConstraints = @UniqueConstraint(columnNames = {"lexeme_id", "form_id", "notation"})
 )
 @Getter
 @Setter
@@ -16,8 +17,7 @@ public class WordForm extends BaseEntity {
 
     @ManyToOne(optional = false)
     private Lexeme lexeme;
-    @ManyToOne(optional = false)
-    private Word word;
+    private Notation notation;
     @ManyToOne(optional = false)
     private Form form;
 

@@ -6,8 +6,9 @@ import com.lingosphinx.dictionary.dto.VocabularyEncounterDto;
 import com.lingosphinx.dictionary.dto.VocabularyEntryDto;
 import com.lingosphinx.dictionary.exception.ResourceNotFoundException;
 import com.lingosphinx.dictionary.mapper.VocabularyEntryMapper;
-import com.lingosphinx.dictionary.repository.LexemeRepository;
+import com.lingosphinx.dictionary.repository.DictionaryEntryRepository;
 import com.lingosphinx.dictionary.repository.VocabularyEntryRepository;
+import com.lingosphinx.dictionary.repository.VocabularyRepository;
 import com.lingosphinx.dictionary.repository.VocabularySourceRepository;
 import com.lingosphinx.dictionary.repository.WordFormRepository;
 import com.lingosphinx.dictionary.utility.EntitySyncUtils;
@@ -26,14 +27,17 @@ import java.util.List;
 public class VocabularyEntryServiceImpl implements VocabularyEntryService {
 
     private final VocabularyEntryRepository vocabularyEntryRepository;
+    private final VocabularyRepository vocabularyRepository;
     private final VocabularySourceRepository vocabularySourceRepository;
-    private final LexemeRepository lexemeRepository;
+    private final DictionaryEntryRepository dictionaryEntryRepository;
     private final WordFormRepository wordFormRepository;
     private final VocabularyEntryMapper vocabularyEntryMapper;
 
     @Override
     public VocabularyEntryDto create(VocabularyEntryDto vocabularyEntryDto) {
         var vocabularyEntry = vocabularyEntryMapper.toEntity(vocabularyEntryDto);
+        vocabularyEntry.setVocabulary(vocabularyRepository.getReferenceById(vocabularyEntryDto.getVocabulary().getId()));
+        vocabularyEntry.setDictionaryEntry(dictionaryEntryRepository.getReferenceById(vocabularyEntryDto.getDictionaryEntry().getId()));
         var savedVocabularyEntry = vocabularyEntryRepository.save(vocabularyEntry);
         log.info("VocabularyEntry created with id: {}", savedVocabularyEntry.getId());
         return vocabularyEntryMapper.toDto(savedVocabularyEntry);
@@ -62,7 +66,7 @@ public class VocabularyEntryServiceImpl implements VocabularyEntryService {
         var existingVocabularyEntry = vocabularyEntryRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("VocabularyEntry not found"));
         vocabularyEntryMapper.updateEntityFromDto(vocabularyEntryDto, existingVocabularyEntry);
-        existingVocabularyEntry.setLexeme(lexemeRepository.getReferenceById(vocabularyEntryDto.getLexeme().getId()));
+        existingVocabularyEntry.setDictionaryEntry(dictionaryEntryRepository.getReferenceById(vocabularyEntryDto.getDictionaryEntry().getId()));
         EntitySyncUtils.syncChildEntities(existingVocabularyEntry.getEncounters(), vocabularyEntryDto.getEncounters(),
                 VocabularyEncounter::getId,
                 VocabularyEncounterDto::getId,

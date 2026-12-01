@@ -14,7 +14,9 @@ public interface VocabularySearchMapper {
     VocabularySearch toEntity(VocabularySearchDto vocabularySearchDto);
 
     @Mapping(target = "vocabulary", ignore = true)
+    @Mapping(target = "dictionaryEntry", ignore = true)
     VocabularyEntryDto toDto(VocabularyEntry vocabularyEntry);
     @Mapping(target = "vocabulary", ignore = true)
+    @Mapping(target = "dictionaryEntry", ignore = true)
     VocabularyEntry toEntity(VocabularyEntryDto VocabularyEntryDto);
 }

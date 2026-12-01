@@ -1,12 +1,13 @@
 package com.lingosphinx.dictionary.repository;
 
+import com.lingosphinx.dictionary.domain.Notation;
 import com.lingosphinx.dictionary.domain.ProficiencyLevel;
 
 public interface VocabularySearchHitProjection {
     Long getEntryId();
     ProficiencyLevel getEntryProficiency();
-    String getLexemeWordNotation();
+    Notation getLexemeNotation();
     String getLexemePartOfSpeechName();
-    String getWordFormWordNotation();
+    Notation getWordFormNotation();
     String getWordFormFormName();
 }

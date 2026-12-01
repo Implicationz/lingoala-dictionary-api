@@ -5,6 +5,8 @@ import com.lingosphinx.dictionary.dto.VocabularyDto;
 import com.lingosphinx.dictionary.dto.VocabularyEntryDto;
 import com.lingosphinx.dictionary.exception.ResourceNotFoundException;
 import com.lingosphinx.dictionary.mapper.VocabularyMapper;
+import com.lingosphinx.dictionary.repository.DictionaryEntryRepository;
+import com.lingosphinx.dictionary.repository.DictionaryRepository;
 import com.lingosphinx.dictionary.repository.VocabularyRepository;
 import com.lingosphinx.dictionary.utility.EntitySyncUtils;
 import lombok.RequiredArgsConstructor;
@@ -21,11 +23,14 @@ import java.util.List;
 public class VocabularyServiceImpl implements VocabularyService {
 
     private final VocabularyRepository vocabularyRepository;
+    private final DictionaryRepository dictionaryRepository;
+    private final DictionaryEntryRepository dictionaryEntryRepository;
     private final VocabularyMapper vocabularyMapper;
 
     @Override
     public VocabularyDto create(VocabularyDto vocabularyDto) {
         var vocabulary = vocabularyMapper.toEntity(vocabularyDto);
+        vocabulary.setDictionary(dictionaryRepository.getReferenceById(vocabularyDto.getDictionary().getId()));
         var savedVocabulary = vocabularyRepository.save(vocabulary);
         log.info("Vocabulary created with id: {}", savedVocabulary.getId());
         return vocabularyMapper.toDto(savedVocabulary);
@@ -57,9 +62,12 @@ public class VocabularyServiceImpl implements VocabularyService {
         EntitySyncUtils.syncChildEntities(existingVocabulary.getEntries(), vocabularyDto.getEntries(),
                 VocabularyEntry::getId,
                 VocabularyEntryDto::getId,
-                vocabularyMapper::toEntity,
+                this::toVocabularyEntry,
                 vocabularyEntry -> vocabularyEntry.setVocabulary(existingVocabulary),
-                vocabularyMapper::updateEntityFromDto
+                (dto, entity) -> {
+                    vocabularyMapper.updateEntityFromDto(dto, entity);
+                    entity.setDictionaryEntry(dictionaryEntryRepository.getReferenceById(dto.getDictionaryEntry().getId()));
+                }
                 );
         vocabularyRepository.flush();
         log.info("Vocabulary updated with id: {}", id);
@@ -70,5 +78,11 @@ public class VocabularyServiceImpl implements VocabularyService {
     public void delete(Long id) {
         vocabularyRepository.deleteById(id);
         log.info("Vocabulary deleted with id: {}", id);
+    }
+
+    private VocabularyEntry toVocabularyEntry(VocabularyEntryDto dto) {
+        var entry = vocabularyMapper.toEntity(dto);
+        entry.setDictionaryEntry(dictionaryEntryRepository.getReferenceById(dto.getDictionaryEntry().getId()));
+        return entry;
     }
 }

@@ -1,6 +1,6 @@
 package com.lingosphinx.dictionary.repository;
 
-import com.lingosphinx.dictionary.domain.LanguageCode;
+import com.lingosphinx.dictionary.domain.Dictionary;
 import com.lingosphinx.dictionary.domain.Vocabulary;
 import com.lingosphinx.dictionary.domain.VocabularyLearner;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -14,6 +14,6 @@ public interface VocabularyRepository extends JpaRepository<Vocabulary, Long> {
     @Override
     Optional<Vocabulary> findById(Long id);
 
-    Optional<Vocabulary> findByLearnerAndLanguage(VocabularyLearner vocabularyLearner, LanguageCode language);
-    Optional<Vocabulary> findByLearner_UserIdAndLanguage(UUID userId, LanguageCode language);
+    Optional<Vocabulary> findByLearnerAndDictionary(VocabularyLearner vocabularyLearner, Dictionary dictionary);
+    Optional<Vocabulary> findByLearner_UserIdAndDictionary_Id(UUID userId, Long dictionaryId);
 }

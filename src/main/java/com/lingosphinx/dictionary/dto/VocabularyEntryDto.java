@@ -16,7 +16,7 @@ public class VocabularyEntryDto {
 
     private Long id;
     private VocabularyDto vocabulary;
-    private LexemeDto lexeme;
+    private DictionaryDto dictionaryEntry;
     private ProficiencyLevel proficiency;
     private List<VocabularyEncounterDto> encounters;
 }

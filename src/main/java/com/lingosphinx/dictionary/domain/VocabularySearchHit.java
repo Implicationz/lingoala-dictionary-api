@@ -28,13 +28,13 @@ public class VocabularySearchHit {
         return grouped.values().stream().map(collected -> {
             var projection = collected.get(0);
             var lexeme = Lexeme.builder()
-                    .word(Word.builder().notation(projection.getLexemeWordNotation()).build())
+                    .notation(projection.getLexemeNotation())
                     .partOfSpeech(PartOfSpeech.builder().name(projection.getLexemePartOfSpeechName()).build())
                     .build();
 
             var entry = VocabularyEntry.builder()
                     .id(projection.getEntryId())
-                    .lexeme(lexeme)
+                    .dictionaryEntry(DictionaryEntry.builder().lexeme(lexeme).build())
                     .build();
             var matches = collected.stream().map(VocabularySearchMatch::fromProjection).toList();
             return VocabularySearchHit.builder()

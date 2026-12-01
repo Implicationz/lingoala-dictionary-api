@@ -8,7 +8,7 @@ import java.util.List;
 
 @Entity
 @Table(
-        uniqueConstraints = @UniqueConstraint(columnNames = {"learner_id", "language"})
+        uniqueConstraints = @UniqueConstraint(columnNames = {"learner_id", "dictionary_id"})
 )
 @Getter
 @Setter
@@ -19,8 +19,8 @@ public class Vocabulary extends BaseEntity {
 
     @ManyToOne(optional = false)
     private VocabularyLearner learner;
-    @Column(nullable = false)
-    private LanguageCode language;
+    @ManyToOne(optional = false)
+    private Dictionary dictionary;
 
     @BatchSize(size = 30)
     @OneToMany(mappedBy = "vocabulary", cascade = CascadeType.ALL, orphanRemoval = true)

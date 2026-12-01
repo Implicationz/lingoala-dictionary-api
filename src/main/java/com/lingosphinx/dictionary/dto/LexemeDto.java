@@ -1,5 +1,6 @@
 package com.lingosphinx.dictionary.dto;
 
+import com.lingosphinx.dictionary.domain.Notation;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -14,7 +15,8 @@ import java.util.List;
 public class LexemeDto {
 
     private Long id;
-    private WordDto word;
+    private Notation notation;
+    private LexiconDto lexicon;
     private PartOfSpeechDto partOfSpeech;
     private List<WordFormDto> wordForms;
 }

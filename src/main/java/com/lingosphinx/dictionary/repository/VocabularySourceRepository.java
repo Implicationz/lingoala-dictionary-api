@@ -9,4 +9,5 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface VocabularySourceRepository extends JpaRepository<VocabularySource, Long>, JpaSpecificationExecutor<VocabularySource> {
+    Optional<VocabularySource> findByLearnerAndReference(VocabularyLearner learner, String reference);
 }

@@ -16,8 +16,10 @@ public interface VocabularyEncounterMapper {
     VocabularyEncounterDto toDto(VocabularyEncounter vocabularyEncounter);
     VocabularyEncounter toEntity(VocabularyEncounterDto vocabularyEncounterDto);
 
+    @Mapping(target = "vocabulary", ignore = true)
     @Mapping(target = "encounters", ignore = true)
     VocabularyEntryDto toDto(VocabularyEntry vocabularyEntry);
+    @Mapping(target = "vocabulary", ignore = true)
     @Mapping(target = "encounters", ignore = true)
     VocabularyEntry toEntity(VocabularyEntryDto vocabularyEntryDto);
 

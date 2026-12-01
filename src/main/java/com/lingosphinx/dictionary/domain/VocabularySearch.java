@@ -10,7 +10,7 @@ import java.util.List;
 @AllArgsConstructor
 @Builder
 public class VocabularySearch {
-    private LanguageCode language;
+    private Long dictionaryId;
     private String term;
     private List<VocabularySearchHit> hits;
 }

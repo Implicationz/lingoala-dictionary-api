@@ -9,7 +9,7 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import java.util.List;
 
 public interface WordFormRepository extends JpaRepository<WordForm, Long>, JpaSpecificationExecutor<WordForm> {
-    @EntityGraph(attributePaths = {"form", "lexeme", "word"})
+    @EntityGraph(attributePaths = {"form", "lexeme"})
     @Override
     List<WordForm> findAll(Specification<WordForm> spec);
 }

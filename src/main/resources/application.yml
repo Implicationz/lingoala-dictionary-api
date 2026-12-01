@@ -5,3 +5,6 @@ spring:
       active: dev
     jpa:
       open-in-view: false
+lingosphinx:
+  import:
+    base-path: ${IMPORT_BASE_PATH:./imports}

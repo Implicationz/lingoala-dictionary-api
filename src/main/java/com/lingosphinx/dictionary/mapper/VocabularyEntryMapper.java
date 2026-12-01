@@ -9,12 +9,16 @@ import org.mapstruct.MappingTarget;
 
 @Mapper(componentModel = "spring", builder = @Builder(disableBuilder = true))
 public interface VocabularyEntryMapper {
+    @Mapping(target = "dictionaryEntry", ignore = true)
     VocabularyEntryDto toDto(VocabularyEntry vocabularyEntry);
+    @Mapping(target = "dictionaryEntry", ignore = true)
     VocabularyEntry toEntity(VocabularyEntryDto vocabularyEntryDto);
 
     @Mapping(target = "entries", ignore = true)
+    @Mapping(target = "dictionary", ignore = true)
     VocabularyDto toDto(Vocabulary vocabulary);
     @Mapping(target = "entries", ignore = true)
+    @Mapping(target = "dictionary", ignore = true)
     Vocabulary toEntity(VocabularyDto vocabularyDto);
 
     @Mapping(target = "vocabularies", ignore = true)
@@ -40,7 +44,7 @@ public interface VocabularyEntryMapper {
     VocabularySource toEntity(VocabularySourceDto vocabularySourceDto);
 
     @Mapping(target = "vocabulary", ignore = true)
-    @Mapping(target = "lexeme", ignore = true)
+    @Mapping(target = "dictionaryEntry", ignore = true)
     @Mapping(target = "encounters", ignore = true)
     @Mapping(target = "meanings", ignore = true)
     void updateEntityFromDto(VocabularyEntryDto vocabularyEntryDto, @MappingTarget VocabularyEntry existingVocabularyEntry);

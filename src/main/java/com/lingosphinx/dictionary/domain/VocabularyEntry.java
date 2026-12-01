@@ -8,6 +8,11 @@ import org.hibernate.annotations.BatchSize;
 import java.util.List;
 
 @Entity
+@Table(
+        uniqueConstraints = {
+                @UniqueConstraint(columnNames = {"vocabulary_id", "dictionary_entry_id"})
+        }
+)
 @Getter
 @Setter
 @NoArgsConstructor
@@ -18,7 +23,7 @@ public class VocabularyEntry extends BaseEntity {
     @ManyToOne(optional = false)
     private Vocabulary vocabulary;
     @ManyToOne(optional = false)
-    private Lexeme lexeme;
+    private DictionaryEntry dictionaryEntry;
 
     @Enumerated(EnumType.STRING)
     private ProficiencyLevel proficiency;

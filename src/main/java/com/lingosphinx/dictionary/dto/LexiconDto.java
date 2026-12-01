@@ -6,15 +6,13 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.List;
-
-
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class VocabularyRegistrationDto {
-    private VocabularyLearnerDto learner;
+public class LexiconDto {
+
+    private Long id;
     private LanguageCode language;
-    private List<VocabularyEntryDto> entries;
+
 }

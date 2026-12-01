@@ -11,7 +11,6 @@ import lombok.*;
 @Builder
 public class WordOccurrence extends BaseEntity {
 
-    @ManyToOne(optional = false)
-    private Word word;
+    private Notation notation;
 
 }

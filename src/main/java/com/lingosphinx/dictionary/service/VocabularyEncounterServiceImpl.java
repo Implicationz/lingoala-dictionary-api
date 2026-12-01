@@ -1,10 +1,11 @@
 package com.lingosphinx.dictionary.service;
 
 import com.lingosphinx.dictionary.dto.VocabularyEncounterDto;
-import com.lingosphinx.dictionary.dto.VocabularyEncounterEventDto;
 import com.lingosphinx.dictionary.exception.ResourceNotFoundException;
+import com.lingosphinx.dictionary.domain.VocabularyEncounter;
 import com.lingosphinx.dictionary.mapper.VocabularyEncounterMapper;
 import com.lingosphinx.dictionary.repository.VocabularyEncounterRepository;
+import com.lingosphinx.dictionary.repository.VocabularyEntryRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -22,10 +23,11 @@ public class VocabularyEncounterServiceImpl implements VocabularyEncounterServic
 
     private final VocabularyEncounterRepository vocabularyEncounterRepository;
     private final VocabularyEncounterMapper vocabularyEncounterMapper;
+    private final VocabularyEntryRepository vocabularyEntryRepository;
 
     @Override
     public VocabularyEncounterDto create(VocabularyEncounterDto vocabularyEncounterDto) {
-        var vocabularyEncounter = vocabularyEncounterMapper.toEntity(vocabularyEncounterDto);
+        var vocabularyEncounter = toEntityWithEntry(vocabularyEncounterDto);
         var savedVocabularyEncounter = vocabularyEncounterRepository.save(vocabularyEncounter);
         log.info("VocabularyEncounter created with id: {}", savedVocabularyEncounter.getId());
         return vocabularyEncounterMapper.toDto(savedVocabularyEncounter);
@@ -64,10 +66,9 @@ public class VocabularyEncounterServiceImpl implements VocabularyEncounterServic
         log.info("VocabularyEncounter deleted with id: {}", id);
     }
 
-    @Override
-    public VocabularyEncounterEventDto handle(VocabularyEncounterEventDto vocabularyEncounterEvent) {
-        var vocabularyEncounter = vocabularyEncounterMapper.toEntity(vocabularyEncounterEvent.getEncounter());
-        var savedEncounter = vocabularyEncounterRepository.save(vocabularyEncounter);
-        return null;
+    private VocabularyEncounter toEntityWithEntry(VocabularyEncounterDto dto) {
+        var vocabularyEncounter = vocabularyEncounterMapper.toEntity(dto);
+        vocabularyEncounter.setEntry(vocabularyEntryRepository.getReferenceById(dto.getEntry().getId()));
+        return vocabularyEncounter;
     }
 }

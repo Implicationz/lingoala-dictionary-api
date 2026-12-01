@@ -7,6 +7,8 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class VocabularyEncounterEvent {
-    private VocabularyEncounter encounter;
+public class LexiconImport {
+
+    private String source;
+    private String target;
 }

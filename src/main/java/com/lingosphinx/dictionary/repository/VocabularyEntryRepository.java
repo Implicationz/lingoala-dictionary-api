@@ -10,7 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 import java.util.List;
 
 public interface VocabularyEntryRepository extends JpaRepository<VocabularyEntry, Long>, JpaSpecificationExecutor<VocabularyEntry> {
-    @EntityGraph(attributePaths = {"lexeme", "lexeme.word", "lexeme.wordForms", "lexeme.wordForms.word", "lexeme.wordForms.form"})
+    @EntityGraph(attributePaths = {"dictionaryEntry", "dictionaryEntry.lexeme", "dictionaryEntry.lexeme.wordForms", "dictionaryEntry.lexeme.wordForms.form"})
     List<VocabularyEntry> findAllByVocabulary(Vocabulary vocabulary);
 
 
@@ -18,18 +18,17 @@ public interface VocabularyEntryRepository extends JpaRepository<VocabularyEntry
     select 
       e.id as entryId,
       e.proficiency as entryProficiency,
-      lw.notation as lexemeWordNotation,
+      l.notation as lexemeNotation,
       lp.name as lexemePartOfSpeechName,
-      wfw.notation as wordFormWordNotation,
+      wf.notation as wordFormNotation,
       f.name as wordFormFormName
     from VocabularyEntry e
-    join e.lexeme l
-    join l.word lw
+    join e.dictionaryEntry de
+    join de.lexeme l
     join l.partOfSpeech lp
     join l.wordForms wf
-    join wf.word wfw
     join wf.form f
-    where wfw.notation like concat(:term, '%')
+    where wf.notation like concat(:term, '%')
       and e.vocabulary = :vocabulary
     """)
     List<VocabularySearchHitProjection> findSearchHitsByWordForm(Vocabulary vocabulary, String term);

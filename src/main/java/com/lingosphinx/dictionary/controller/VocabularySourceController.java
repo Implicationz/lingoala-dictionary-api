@@ -23,7 +23,9 @@ public class VocabularySourceController {
 
     @PostMapping
     public ResponseEntity<VocabularySourceDto> create(@RequestBody @Valid VocabularySourceDto vocabularySource) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(vocabularySourceService.create(vocabularySource));
+        var result = vocabularySourceService.create(vocabularySource);
+        var status = result.created() ? HttpStatus.CREATED : HttpStatus.OK;
+        return ResponseEntity.status(status).body(result.source());
     }
 
     @GetMapping("/{id}")

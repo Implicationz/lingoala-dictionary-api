@@ -30,8 +30,8 @@ public class VocabularySearchServiceImpl implements VocabularySearchService {
         log.info("Performing fuzzy search for entries with term '{}' in userId '{}'", vocabularySearch.getTerm(), userId);
 
         var vocabulary = vocabularyRepository
-                .findByLearner_UserIdAndLanguage(userId, vocabularySearch.getLanguage())
-                .orElseThrow(() -> new ResourceNotFoundException("Vocabulary not found for userId " + userId + " and language " + vocabularySearch.getLanguage().getValue()));
+                .findByLearner_UserIdAndDictionary_Id(userId, vocabularySearch.getDictionaryId())
+                .orElseThrow(() -> new ResourceNotFoundException("Vocabulary not found for userId " + userId + " and dictionaryId " + vocabularySearch.getDictionaryId()));
 
         var found = vocabularyEntryRepository.findSearchHitsByWordForm(vocabulary, vocabularySearchDto.getTerm());
         

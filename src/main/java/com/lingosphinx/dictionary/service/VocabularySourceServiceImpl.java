@@ -31,11 +31,20 @@ public class VocabularySourceServiceImpl implements VocabularySourceService {
     private final VocabularyLearnerService vocabularyLearnerService;
 
     @Override
-    public VocabularySourceDto create(VocabularySourceDto vocabularySourceDto) {
+    public CreateResult create(VocabularySourceDto vocabularySourceDto) {
+        var learner = vocabularyLearnerService.registerCurrent();
+
+        var existing = vocabularySourceRepository.findByLearnerAndReference(learner, vocabularySourceDto.getReference());
+        if (existing.isPresent()) {
+            log.info("VocabularySource already exists for learner '{}' and reference '{}'", learner.getId(), vocabularySourceDto.getReference());
+            return new CreateResult(vocabularySourceMapper.toDto(existing.get()), false);
+        }
+
         var vocabularySource = vocabularySourceMapper.toEntity(vocabularySourceDto);
+        vocabularySource.setLearner(learner);
         var savedVocabularySource = vocabularySourceRepository.save(vocabularySource);
         log.info("VocabularySource created with id: {}", savedVocabularySource.getId());
-        return vocabularySourceMapper.toDto(savedVocabularySource);
+        return new CreateResult(vocabularySourceMapper.toDto(savedVocabularySource), true);
     }
 
     @Override

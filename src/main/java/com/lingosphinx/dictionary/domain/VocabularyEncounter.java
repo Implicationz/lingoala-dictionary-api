@@ -4,6 +4,11 @@ import jakarta.persistence.*;
 import lombok.*;
 
 @Entity
+@Table(
+        uniqueConstraints = {
+                @UniqueConstraint(columnNames = {"entry_id", "source_id"})
+        }
+)
 @Getter
 @Setter
 @NoArgsConstructor

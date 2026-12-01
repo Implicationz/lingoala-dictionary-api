@@ -1,6 +1,5 @@
 package com.lingosphinx.dictionary.service;
 
-import com.lingosphinx.dictionary.domain.Dictionary;
 import com.lingosphinx.dictionary.domain.DictionarySearch;
 import com.lingosphinx.dictionary.domain.DictionarySearchHit;
 import com.lingosphinx.dictionary.dto.DictionarySearchDto;
@@ -27,8 +26,8 @@ public class DictionarySearchServiceImpl implements DictionarySearchService {
     public DictionarySearchDto search(DictionarySearchDto dictionarySearchDto) {
         var dictionarySearch = dictionarySearchMapper.toEntity(dictionarySearchDto);
         var dictionary = this.dictionaryRepository
-                .findByName(dictionarySearch.getDictionary().getName())
-                .orElseThrow(() -> new ResourceNotFoundException("Dictionary not found with name: " + dictionarySearch.getDictionary().getName()));
+                .findById(dictionarySearch.getDictionary().getId())
+                .orElseThrow(() -> new ResourceNotFoundException("Dictionary not found with id: " + dictionarySearch.getDictionary().getId()));
 
         log.info("Performing fuzzy search for entries with term '{}' in dictionary '{}'", dictionarySearch.getTerm(), dictionary.getId());
 
@@ -36,7 +35,7 @@ public class DictionarySearchServiceImpl implements DictionarySearchService {
         var hits = DictionarySearchHit.fromProjections(found.stream());
         
         var result = DictionarySearch.builder()
-                .dictionary(Dictionary.builder().name(dictionary.getName()).build())
+                .dictionary(dictionary)
                 .term(dictionarySearch.getTerm())
                 .hits(hits)
                 .build();
