@@ -5,6 +5,7 @@ import com.lingosphinx.dictionary.domain.Lexeme;
 import com.lingosphinx.dictionary.domain.Lexicon;
 import com.lingosphinx.dictionary.domain.Notation;
 import com.lingosphinx.dictionary.domain.PartOfSpeech;
+import com.lingosphinx.dictionary.domain.Word;
 import com.lingosphinx.dictionary.domain.WordForm;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -17,9 +18,9 @@ import java.util.List;
 import java.util.Optional;
 
 public interface LexemeRepository extends JpaRepository<Lexeme, Long>, JpaSpecificationExecutor<Lexeme> {
-    Optional<Lexeme> findByLexiconAndNotationAndPartOfSpeech(Lexicon lexicon, Notation notation, PartOfSpeech partOfSpeech);
+    Optional<Lexeme> findByLexiconAndWordAndPartOfSpeech(Lexicon lexicon, Word word, PartOfSpeech partOfSpeech);
 
-    Optional<Lexeme> findByLexiconLanguageAndNotationAndPartOfSpeechName(LanguageCode language, Notation notation, String partOfSpeechName);
+    Optional<Lexeme> findByLexiconLanguageAndWordNotationAndPartOfSpeechName(LanguageCode language, Notation notation, String partOfSpeechName);
 
     @EntityGraph(attributePaths = {"partOfSpeech", "lexicon"})
     @Override

@@ -25,6 +25,7 @@ public class DictionaryHeadwordImportServiceImpl implements DictionaryHeadwordIm
     private final WordFormRepository wordFormRepository;
     private final FormRepository formRepository;
     private final DictionaryHeadwordImportMapper dictionaryHeadwordImportMapper;
+    private final WordResolver wordResolver;
 
     @Override
     public DictionaryHeadwordImportDto create(DictionaryHeadwordImportDto dictionaryHeadwordImportDto) {
@@ -71,9 +72,10 @@ public class DictionaryHeadwordImportServiceImpl implements DictionaryHeadwordIm
     private Lexeme processLexeme(Lexeme lexeme) {
         var lexicon = processLexicon(lexeme.getLexicon());
         var partOfSpeech = processPartOfSpeech(lexeme.getPartOfSpeech());
+        var word = wordResolver.resolve(lexeme.getWord().getNotation());
 
         var existing = lexemeRepository
-                .findByLexiconAndNotationAndPartOfSpeech(lexicon, lexeme.getNotation(), partOfSpeech)
+                .findByLexiconAndWordAndPartOfSpeech(lexicon, word, partOfSpeech)
                 .orElse(null);
 
         if (existing != null) {
@@ -82,6 +84,7 @@ public class DictionaryHeadwordImportServiceImpl implements DictionaryHeadwordIm
 
         lexeme.setLexicon(lexicon);
         lexeme.setPartOfSpeech(partOfSpeech);
+        lexeme.setWord(word);
         lexeme.setWordForms(
                 lexeme.getWordForms().stream()
                         .map((wordForm) -> processWordForm(lexeme, wordForm))
@@ -105,6 +108,7 @@ public class DictionaryHeadwordImportServiceImpl implements DictionaryHeadwordIm
     private WordForm processWordForm(Lexeme lexeme, WordForm wordForm) {
         var form = processForm(wordForm.getForm());
         wordForm.setLexeme(lexeme);
+        wordForm.setWord(wordResolver.resolve(wordForm.getWord().getNotation()));
         wordForm.setForm(form);
         return wordForm;
     }

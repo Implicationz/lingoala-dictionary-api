@@ -41,6 +41,7 @@ public class DictionaryImportServiceImpl implements DictionaryImportService {
     private final DictionaryHeadwordRepository dictionaryHeadwordRepository;
     private final DictionaryEntryRepository dictionaryEntryRepository;
     private final LexemeRepository lexemeRepository;
+    private final WordResolver wordResolver;
 
     @Override
     public DictionaryImportDto create(DictionaryImportDto dictionaryImportDto) {
@@ -115,9 +116,10 @@ public class DictionaryImportServiceImpl implements DictionaryImportService {
     private Lexeme findLexeme(Lexeme lexemeRef) {
         var lexicon = lexemeRef.getLexicon();
         var partOfSpeechName = lexemeRef.getPartOfSpeech().getName();
+        var notation = lexemeRef.getWord().getNotation();
         return lexemeRepository
-                .findByLexiconLanguageAndNotationAndPartOfSpeechName(lexicon.getLanguage(), lexemeRef.getNotation(), partOfSpeechName)
-                .orElseThrow(() -> new ResourceNotFoundException("Lexeme not found for '" + lexemeRef.getNotation().getValue()
+                .findByLexiconLanguageAndWordNotationAndPartOfSpeechName(lexicon.getLanguage(), notation, partOfSpeechName)
+                .orElseThrow(() -> new ResourceNotFoundException("Lexeme not found for '" + notation.getValue()
                         + "' (" + partOfSpeechName + "). Import the lexicon first."));
     }
 }

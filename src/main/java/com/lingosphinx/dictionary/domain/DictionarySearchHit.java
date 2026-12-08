@@ -36,7 +36,7 @@ public class DictionarySearchHit {
                     .headword(headword)
                     .build();
             var lexeme = Lexeme.builder()
-                    .notation(projection.getLexemeNotation())
+                    .word(Word.builder().notation(projection.getLexemeNotation()).build())
                     .partOfSpeech(PartOfSpeech.builder().name(projection.getLexemePartOfSpeechName()).build())
                     .build();
             entry.setLexeme(lexeme);

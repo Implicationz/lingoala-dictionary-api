@@ -24,10 +24,14 @@ public class LexemeServiceImpl implements LexemeService {
 
     private final LexemeRepository lexemeRepository;
     private final LexemeMapper lexemeMapper;
+    private final WordResolver wordResolver;
 
     @Override
     public LexemeDto create(LexemeDto lexemeDto) {
         var lexeme = lexemeMapper.toEntity(lexemeDto);
+        if (lexemeDto.getWord() != null) {
+            lexeme.setWord(wordResolver.resolve(lexemeDto.getWord().getNotation()));
+        }
         var savedLexeme = lexemeRepository.save(lexeme);
         log.info("Lexeme created with id: {}", savedLexeme.getId());
         return lexemeMapper.toDto(savedLexeme);
@@ -61,12 +65,26 @@ public class LexemeServiceImpl implements LexemeService {
         var existingLexeme = lexemeRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Lexeme not found"));
         lexemeMapper.updateEntityFromDto(lexemeDto, existingLexeme);
+        if (lexemeDto.getWord() != null) {
+            existingLexeme.setWord(wordResolver.resolve(lexemeDto.getWord().getNotation()));
+        }
         EntitySyncUtils.syncChildEntities(existingLexeme.getWordForms(), lexemeDto.getWordForms(),
                 WordForm::getId,
                 WordFormDto::getId,
-                lexemeMapper::toEntity,
+                wordFormDto -> {
+                    var wordForm = lexemeMapper.toEntity(wordFormDto);
+                    if (wordFormDto.getWord() != null) {
+                        wordForm.setWord(wordResolver.resolve(wordFormDto.getWord().getNotation()));
+                    }
+                    return wordForm;
+                },
                 wordForm -> wordForm.setLexeme(existingLexeme),
-                lexemeMapper::updateEntityFromDto
+                (wordFormDto, wordForm) -> {
+                    lexemeMapper.updateEntityFromDto(wordFormDto, wordForm);
+                    if (wordFormDto.getWord() != null) {
+                        wordForm.setWord(wordResolver.resolve(wordFormDto.getWord().getNotation()));
+                    }
+                }
                 );
         lexemeRepository.flush();
         log.info("Lexeme updated with id: {}", id);

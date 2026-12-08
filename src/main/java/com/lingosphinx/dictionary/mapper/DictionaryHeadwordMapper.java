@@ -32,6 +32,9 @@ public interface DictionaryHeadwordMapper {
     @Mapping(target = "lexeme", ignore = true)
     WordForm toEntity(WordFormDto wordFormDto);
 
+    LexemeDto toDto(Lexeme lexeme);
+    Lexeme toEntity(LexemeDto lexemeDto);
+
     void updateEntityFromDto(DictionaryHeadwordDto dictionaryHeadwordDto, @MappingTarget DictionaryHeadword existingDictionaryHeadword);
     void updateEntityFromDto(DictionaryEntryDto dictionaryEntryDto, @MappingTarget DictionaryEntry existingDictionaryEntry);
 }

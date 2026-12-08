@@ -42,6 +42,7 @@ public class LexiconImportServiceImpl implements LexiconImportService {
     private final LexiconRepository lexiconRepository;
     private final PartOfSpeechRepository partOfSpeechRepository;
     private final FormRepository formRepository;
+    private final WordResolver wordResolver;
 
     @Override
     public LexiconImportDto create(LexiconImportDto lexiconImportDto) {
@@ -81,13 +82,15 @@ public class LexiconImportServiceImpl implements LexiconImportService {
         lexeme.setId(null);
 
         var partOfSpeech = processPartOfSpeech(lexeme.getPartOfSpeech());
+        var word = wordResolver.resolve(lexeme.getWord().getNotation());
 
-        if (lexemeRepository.findByLexiconAndNotationAndPartOfSpeech(lexicon, lexeme.getNotation(), partOfSpeech).isPresent()) {
+        if (lexemeRepository.findByLexiconAndWordAndPartOfSpeech(lexicon, word, partOfSpeech).isPresent()) {
             return false;
         }
 
         lexeme.setLexicon(lexicon);
         lexeme.setPartOfSpeech(partOfSpeech);
+        lexeme.setWord(word);
         if (lexeme.getWordForms() != null) {
             lexeme.setWordForms(
                     lexeme.getWordForms().stream()
@@ -111,6 +114,7 @@ public class LexiconImportServiceImpl implements LexiconImportService {
     private WordForm processWordForm(Lexeme lexeme, WordForm wordForm) {
         wordForm.setId(null);
         wordForm.setLexeme(lexeme);
+        wordForm.setWord(wordResolver.resolve(wordForm.getWord().getNotation()));
         wordForm.setForm(processForm(wordForm.getForm()));
         return wordForm;
     }

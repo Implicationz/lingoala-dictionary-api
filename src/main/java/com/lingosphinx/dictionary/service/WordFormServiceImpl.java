@@ -22,10 +22,14 @@ public class WordFormServiceImpl implements WordFormService {
 
     private final WordFormRepository wordFormRepository;
     private final WordFormMapper wordFormMapper;
+    private final WordResolver wordResolver;
 
     @Override
     public WordFormDto create(WordFormDto wordFormDto) {
         var wordForm = wordFormMapper.toEntity(wordFormDto);
+        if (wordFormDto.getWord() != null) {
+            wordForm.setWord(wordResolver.resolve(wordFormDto.getWord().getNotation()));
+        }
         var savedWordForm = wordFormRepository.save(wordForm);
         log.info("WordForm created with id: {}", savedWordForm.getId());
         return wordFormMapper.toDto(savedWordForm);
@@ -43,7 +47,7 @@ public class WordFormServiceImpl implements WordFormService {
     @Override
     @Transactional(readOnly = true)
     public List<WordFormDto> readAll(String word, String lexeme) {
-        Specification<WordForm> spec = Specification.where(null);
+        Specification<WordForm> spec = (root, query, cb) -> cb.conjunction();
 
         if (word != null && !word.isBlank()) {
             spec = spec.and(WordFormSpecifications.wordNotationFuzzy(word));
@@ -62,6 +66,9 @@ public class WordFormServiceImpl implements WordFormService {
         var existingWordForm = wordFormRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("WordForm not found"));
         wordFormMapper.updateEntityFromDto(wordFormDto, existingWordForm);
+        if (wordFormDto.getWord() != null) {
+            existingWordForm.setWord(wordResolver.resolve(wordFormDto.getWord().getNotation()));
+        }
         log.info("WordForm updated with id: {}", id);
         return wordFormMapper.toDto(existingWordForm);
     }

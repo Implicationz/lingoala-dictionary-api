@@ -28,7 +28,7 @@ public class VocabularySearchHit {
         return grouped.values().stream().map(collected -> {
             var projection = collected.get(0);
             var lexeme = Lexeme.builder()
-                    .notation(projection.getLexemeNotation())
+                    .word(Word.builder().notation(projection.getLexemeNotation()).build())
                     .partOfSpeech(PartOfSpeech.builder().name(projection.getLexemePartOfSpeechName()).build())
                     .build();
 

@@ -15,7 +15,7 @@ public class DictionarySearchMatch {
 
     public static DictionarySearchMatch fromProjection(DictionarySearchHitProjection p) {
         var wordForm = WordForm.builder()
-                .notation(p.getWordFormNotation())
+                .word(Word.builder().notation(p.getWordFormNotation()).build())
                 .form(Form.builder().name(p.getWordFormFormName()).build())
                 .build();
 

@@ -22,9 +22,11 @@ public interface LexemeMapper {
     WordForm toEntity(WordFormDto wordFormDto);
 
     @Mapping(target = "wordForms", ignore = true)
+    @Mapping(target = "word", ignore = true)
     void updateEntityFromDto(LexemeDto lexemeDto, @MappingTarget Lexeme lexeme);
 
     @Mapping(target = "lexeme", ignore = true)
+    @Mapping(target = "word", ignore = true)
     void updateEntityFromDto(WordFormDto wordFormDto, @MappingTarget WordForm wordForm);
 
     default List<LexemeDto> toDtoList(List<Lexeme> lexemes) {

@@ -18,17 +18,19 @@ public interface VocabularyEntryRepository extends JpaRepository<VocabularyEntry
     select 
       e.id as entryId,
       e.proficiency as entryProficiency,
-      l.notation as lexemeNotation,
+      lw.notation as lexemeNotation,
       lp.name as lexemePartOfSpeechName,
-      wf.notation as wordFormNotation,
+      ww.notation as wordFormNotation,
       f.name as wordFormFormName
     from VocabularyEntry e
     join e.dictionaryEntry de
     join de.lexeme l
+    join l.word lw
     join l.partOfSpeech lp
     join l.wordForms wf
+    join wf.word ww
     join wf.form f
-    where wf.notation like concat(:term, '%')
+    where ww.notation like concat(:term, '%')
       and e.vocabulary = :vocabulary
     """)
     List<VocabularySearchHitProjection> findSearchHitsByWordForm(Vocabulary vocabulary, String term);

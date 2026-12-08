@@ -4,11 +4,13 @@ import com.lingosphinx.dictionary.domain.Dictionary;
 import com.lingosphinx.dictionary.domain.DictionaryEntry;
 import com.lingosphinx.dictionary.domain.DictionaryHeadword;
 import com.lingosphinx.dictionary.domain.DictionarySense;
+import com.lingosphinx.dictionary.domain.Lexeme;
 import com.lingosphinx.dictionary.domain.WordForm;
 import com.lingosphinx.dictionary.dto.DictionaryDto;
 import com.lingosphinx.dictionary.dto.DictionaryEntryDto;
 import com.lingosphinx.dictionary.dto.DictionaryHeadwordDto;
 import com.lingosphinx.dictionary.dto.DictionarySenseDto;
+import com.lingosphinx.dictionary.dto.LexemeDto;
 import com.lingosphinx.dictionary.dto.WordFormDto;
 import org.mapstruct.Builder;
 import org.mapstruct.Mapper;
@@ -40,8 +42,8 @@ public interface DictionaryEntryMapper {
     @Mapping(target = "lexeme", ignore = true)
     WordForm toEntity(WordFormDto wordFormDto);
 
-    @Mapping(target = "entry", ignore = true)
-    DictionarySenseDto toDto(DictionarySense dictionarySense);
+    LexemeDto toDto(Lexeme lexeme);
+    Lexeme toEntity(LexemeDto lexemeDto);
     @Mapping(target = "entry", ignore = true)
     DictionarySense toEntity(DictionarySenseDto dictionarySenseDto);
 }

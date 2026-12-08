@@ -31,4 +31,7 @@ public interface DictionaryHeadwordImportMapper {
     WordFormDto toDto(WordForm wordForm);
     @Mapping(target = "lexeme", ignore = true)
     WordForm toEntity(WordFormDto wordFormDto);
+
+    LexemeDto toDto(Lexeme lexeme);
+    Lexeme toEntity(LexemeDto lexemeDto);
 }

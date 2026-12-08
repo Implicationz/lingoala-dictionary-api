@@ -20,16 +20,18 @@ public interface DictionaryEntryRepository extends JpaRepository<DictionaryEntry
     select 
       e.headword.id as headwordId,
       e.id as entryId,
-      l.notation as lexemeNotation,
+      lw.notation as lexemeNotation,
       lp.name as lexemePartOfSpeechName,
-      wf.notation as wordFormNotation,
+      ww.notation as wordFormNotation,
       f.name as wordFormFormName
     from DictionaryEntry e
     join e.lexeme l
+    join l.word lw
     join l.partOfSpeech lp
     join l.wordForms wf
+    join wf.word ww
     join wf.form f
-    where wf.notation like concat(:term, '%')
+    where ww.notation like concat(:term, '%')
       and e.headword.dictionary = :dictionary
     """)
     List<DictionarySearchHitProjection> findSearchHitsByWordForm(Dictionary dictionary, String term);

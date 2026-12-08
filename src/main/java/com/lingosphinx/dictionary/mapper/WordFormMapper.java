@@ -21,6 +21,7 @@ public interface WordFormMapper {
     @Mapping(target = "wordForms", ignore = true)
     Lexeme toEntity(LexemeDto lexemeDto);
 
+    @Mapping(target = "word", ignore = true)
     void updateEntityFromDto(WordFormDto wordFormDto, @MappingTarget WordForm wordForm);
 
     List<WordFormDto> toDtoList(List<WordForm> wordForms);
