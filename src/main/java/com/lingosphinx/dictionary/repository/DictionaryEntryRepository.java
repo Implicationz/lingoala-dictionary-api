@@ -3,11 +3,11 @@ package com.lingosphinx.dictionary.repository;
 import com.lingosphinx.dictionary.domain.Dictionary;
 import com.lingosphinx.dictionary.domain.DictionaryEntry;
 import com.lingosphinx.dictionary.domain.DictionaryHeadword;
-import com.lingosphinx.dictionary.domain.Lexeme;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -36,6 +36,6 @@ public interface DictionaryEntryRepository extends JpaRepository<DictionaryEntry
     """)
     List<DictionarySearchHitProjection> findSearchHitsByWordForm(Dictionary dictionary, String term);
 
-    boolean existsByHeadwordAndLexeme(DictionaryHeadword headword, Lexeme lexeme);
+    List<DictionaryEntry> findByHeadwordIn(Collection<DictionaryHeadword> headwords);
 
 }

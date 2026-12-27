@@ -7,7 +7,7 @@ import org.hibernate.annotations.BatchSize;
 import java.util.List;
 
 @Entity
-@BatchSize(size = 30)
+@BatchSize(size = 50)
 @Table(
         indexes = @Index(name = "idx_lexeme_lexicon_word_pos", columnList = "lexicon_id, word_id, part_of_speech_id")
 )

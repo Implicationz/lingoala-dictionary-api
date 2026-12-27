@@ -44,6 +44,9 @@ public interface DictionaryEntryMapper {
 
     LexemeDto toDto(Lexeme lexeme);
     Lexeme toEntity(LexemeDto lexemeDto);
+
     @Mapping(target = "entry", ignore = true)
     DictionarySense toEntity(DictionarySenseDto dictionarySenseDto);
+    @Mapping(target = "entry", ignore = true)
+    DictionarySenseDto toDto(DictionarySense dictionarySense);
 }

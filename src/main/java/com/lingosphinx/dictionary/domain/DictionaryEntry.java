@@ -8,6 +8,7 @@ import org.hibernate.annotations.BatchSize;
 import java.util.List;
 
 @Entity
+@BatchSize(size = 50)
 @Table(
         uniqueConstraints = @UniqueConstraint(columnNames = {"headword_id", "lexeme_id"})
 )

@@ -1,0 +1,87 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext" xmlns:pro="http://www.liquibase.org/xml/ns/pro" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd http://www.liquibase.org/xml/ns/pro http://www.liquibase.org/xml/ns/pro/liquibase-pro-latest.xsd http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet author="Lutz (generated)" id="1796693076148-9">
+        <dropForeignKeyConstraint baseTableName="word_occurrence" constraintName="fkh8fufbunl8xytl5efekysa2el"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1796693076148-1">
+        <dropUniqueConstraint constraintName="ukm3mu1cgwat8k1nnytt1wn6f09" tableName="lexeme"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1796693076148-2">
+        <dropUniqueConstraint constraintName="ukqjq3f85wg3bo74rxrkrb1dayf" tableName="word_form"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1796693076148-3">
+        <dropColumn columnName="notation" tableName="lexeme"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1796693076148-4">
+        <dropColumn columnName="notation" tableName="word_form"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1796693076148-5">
+        <dropColumn columnName="word_id" tableName="word_occurrence"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1796693076148-7">
+        <addColumn tableName="lexeme">
+            <column name="word_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1796693076148-8">
+        <addColumn tableName="word_form">
+            <column name="word_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1796693076148-11">
+        <createIndex indexName="idx_lexeme_lexicon_word_pos" tableName="lexeme" using="btree">
+            <column name="lexicon_id"/>
+            <column name="word_id"/>
+            <column name="part_of_speech_id"/>
+        </createIndex>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1796693076148-12">
+        <createIndex indexName="idx_word_form_word" tableName="word_form" using="btree">
+            <column name="word_id"/>
+            <column name="lexeme_id"/>
+            <column name="form_id"/>
+        </createIndex>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1796693076148-13">
+        <addUniqueConstraint columnNames="lexeme_id, form_id, word_id" constraintName="ukfix2prxvdwbuogd4wfx14iqfs" tableName="word_form"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1796693076148-14">
+        <addUniqueConstraint columnNames="notation" constraintName="uk_word_notation" tableName="word"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1796693076148-17">
+        <addForeignKeyConstraint baseColumnNames="word_id" baseTableName="lexeme" constraintName="fkq7vu2i3djcav4ns2ekv6qeu2f" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="word" validate="true"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1796693076148-18">
+        <addForeignKeyConstraint baseColumnNames="word_id" baseTableName="word_form" constraintName="fksx3kmcsllhoe9xbn8cqaa4h12" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="word" validate="true"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1798384767401-5">
+        <addUniqueConstraint columnNames="notation, language" constraintName="uk_word_notation_language" tableName="word"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1798384767401-6">
+        <addColumn tableName="word">
+            <column name="frequency" type="INTEGER"/>
+        </addColumn>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1798384767401-7">
+        <dropUniqueConstraint constraintName="uk66fto6marfs5ej0gv7fljlfem" tableName="word"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1798384767401-8">
+        <dropUniqueConstraint constraintName="uk_word_notation" tableName="word"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1798384767401-1">
+        <modifyDataType columnName="definition" newDataType="clob" tableName="dictionary_sense"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1798384767401-2">
+        <modifyDataType columnName="etymology" newDataType="clob" tableName="dictionary_headword"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1798384767401-3">
+        <modifyDataType columnName="examples" newDataType="clob" tableName="dictionary_sense"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1798384767401-4">
+        <modifyDataType columnName="pronunciation" newDataType="clob" tableName="dictionary_headword"/>
+    </changeSet>
+</databaseChangeLog>

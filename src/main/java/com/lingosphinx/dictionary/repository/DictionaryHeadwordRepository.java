@@ -6,6 +6,8 @@ import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 public interface DictionaryHeadwordRepository extends JpaRepository<DictionaryHeadword, Long>, JpaSpecificationExecutor<DictionaryHeadword> {
@@ -14,4 +16,6 @@ public interface DictionaryHeadwordRepository extends JpaRepository<DictionaryHe
     Optional<DictionaryHeadword> findById(Long id);
 
     Optional<DictionaryHeadword> findByDictionaryAndTitle(Dictionary dictionary, String title);
+
+    List<DictionaryHeadword> findByDictionaryAndTitleIn(Dictionary dictionary, Collection<String> titles);
 }

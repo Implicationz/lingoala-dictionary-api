@@ -8,6 +8,7 @@ import org.hibernate.annotations.BatchSize;
 import java.util.List;
 
 @Entity
+@BatchSize(size = 50)
 @Table(
         uniqueConstraints = @UniqueConstraint(columnNames = {"dictionary_id", "title"}),
         indexes = {
@@ -25,7 +26,9 @@ public class DictionaryHeadword extends BaseEntity {
     private Dictionary dictionary;
 
     private String title;
+    @Column(columnDefinition = "TEXT")
     private String pronunciation;
+    @Column(columnDefinition = "TEXT")
     private String etymology;
 
     @BatchSize(size = 30)

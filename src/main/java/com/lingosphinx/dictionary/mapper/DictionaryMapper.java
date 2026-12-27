@@ -11,7 +11,9 @@ import org.mapstruct.MappingTarget;
 
 @Mapper(componentModel = "spring", builder = @Builder(disableBuilder = true))
 public interface DictionaryMapper {
+    @Mapping(target = "headwords", ignore = true)
     DictionaryDto toDto(Dictionary dictionary);
+    @Mapping(target = "headwords", ignore = true)
     Dictionary toEntity(DictionaryDto dictionaryDto);
 
     @Mapping(target = "dictionary", ignore = true)

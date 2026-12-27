@@ -2,8 +2,10 @@ package com.lingosphinx.dictionary.domain;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.BatchSize;
 
 @Entity
+@BatchSize(size = 30)
 @Table(
         indexes = @Index(name = "idx_word_form_word", columnList = "word_id, lexeme_id, form_id"),
         uniqueConstraints = @UniqueConstraint(columnNames = {"lexeme_id", "form_id", "word_id"})
