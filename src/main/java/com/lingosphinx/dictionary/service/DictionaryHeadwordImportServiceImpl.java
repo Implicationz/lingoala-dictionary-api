@@ -26,6 +26,7 @@ public class DictionaryHeadwordImportServiceImpl implements DictionaryHeadwordIm
     private final FormRepository formRepository;
     private final DictionaryHeadwordImportMapper dictionaryHeadwordImportMapper;
     private final WordResolver wordResolver;
+    private final PronunciationResolver pronunciationResolver;
 
     @Override
     public DictionaryHeadwordImportDto create(DictionaryHeadwordImportDto dictionaryHeadwordImportDto) {
@@ -110,6 +111,9 @@ public class DictionaryHeadwordImportServiceImpl implements DictionaryHeadwordIm
         wordForm.setLexeme(lexeme);
         wordForm.setWord(wordResolver.resolve(wordForm.getWord().getNotation()));
         wordForm.setForm(form);
+        if (wordForm.getPronunciation() != null) {
+            wordForm.setPronunciation(pronunciationResolver.resolve(wordForm.getPronunciation().getText()));
+        }
         return wordForm;
     }
 

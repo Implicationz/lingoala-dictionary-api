@@ -27,8 +27,6 @@ public class DictionaryHeadword extends BaseEntity {
 
     private String title;
     @Column(columnDefinition = "TEXT")
-    private String pronunciation;
-    @Column(columnDefinition = "TEXT")
     private String etymology;
 
     @BatchSize(size = 30)

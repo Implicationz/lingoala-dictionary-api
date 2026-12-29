@@ -19,9 +19,11 @@ public class WordForm extends BaseEntity {
 
     @ManyToOne(optional = false)
     private Lexeme lexeme;
-    @ManyToOne(optional = false, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @ManyToOne(optional = false)
     private Word word;
     @ManyToOne(optional = false)
     private Form form;
+    @ManyToOne
+    private Pronunciation pronunciation;
 
 }

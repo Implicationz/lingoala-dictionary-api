@@ -15,5 +15,6 @@ public class WordFormDto {
     private LexemeDto lexeme;
     private WordDto word;
     private FormDto form;
+    private PronunciationDto pronunciation;
 
 }

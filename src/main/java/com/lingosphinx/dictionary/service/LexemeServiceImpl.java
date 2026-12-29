@@ -25,12 +25,16 @@ public class LexemeServiceImpl implements LexemeService {
     private final LexemeRepository lexemeRepository;
     private final LexemeMapper lexemeMapper;
     private final WordResolver wordResolver;
+    private final PronunciationResolver pronunciationResolver;
 
     @Override
     public LexemeDto create(LexemeDto lexemeDto) {
         var lexeme = lexemeMapper.toEntity(lexemeDto);
         if (lexemeDto.getWord() != null) {
             lexeme.setWord(wordResolver.resolve(lexemeDto.getWord().getNotation()));
+        }
+        if (lexeme.getWordForms() != null) {
+            lexeme.getWordForms().forEach(this::resolveWordFormReferences);
         }
         var savedLexeme = lexemeRepository.save(lexeme);
         log.info("Lexeme created with id: {}", savedLexeme.getId());
@@ -73,9 +77,7 @@ public class LexemeServiceImpl implements LexemeService {
                 WordFormDto::getId,
                 wordFormDto -> {
                     var wordForm = lexemeMapper.toEntity(wordFormDto);
-                    if (wordFormDto.getWord() != null) {
-                        wordForm.setWord(wordResolver.resolve(wordFormDto.getWord().getNotation()));
-                    }
+                    resolveWordFormReferences(wordForm);
                     return wordForm;
                 },
                 wordForm -> wordForm.setLexeme(existingLexeme),
@@ -83,6 +85,9 @@ public class LexemeServiceImpl implements LexemeService {
                     lexemeMapper.updateEntityFromDto(wordFormDto, wordForm);
                     if (wordFormDto.getWord() != null) {
                         wordForm.setWord(wordResolver.resolve(wordFormDto.getWord().getNotation()));
+                    }
+                    if (wordFormDto.getPronunciation() != null) {
+                        wordForm.setPronunciation(pronunciationResolver.resolve(wordFormDto.getPronunciation().getText()));
                     }
                 }
                 );
@@ -95,5 +100,14 @@ public class LexemeServiceImpl implements LexemeService {
     public void delete(Long id) {
         lexemeRepository.deleteById(id);
         log.info("Lexeme deleted with id: {}", id);
+    }
+
+    private void resolveWordFormReferences(WordForm wordForm) {
+        if (wordForm.getWord() != null) {
+            wordForm.setWord(wordResolver.resolve(wordForm.getWord().getNotation()));
+        }
+        if (wordForm.getPronunciation() != null) {
+            wordForm.setPronunciation(pronunciationResolver.resolve(wordForm.getPronunciation().getText()));
+        }
     }
 }

@@ -16,7 +16,6 @@ public class DictionaryHeadwordDto {
     private Long id;
     private DictionaryDto dictionary;
     private String title;
-    private String pronunciation;
     private String etymology;
     private List<DictionaryEntryDto> entries;
 }

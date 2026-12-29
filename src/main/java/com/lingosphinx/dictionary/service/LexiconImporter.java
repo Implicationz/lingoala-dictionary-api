@@ -6,6 +6,7 @@ import com.lingosphinx.dictionary.domain.LanguageCode;
 import com.lingosphinx.dictionary.domain.Lexicon;
 import com.lingosphinx.dictionary.domain.Notation;
 import com.lingosphinx.dictionary.domain.PartOfSpeech;
+import com.lingosphinx.dictionary.domain.Pronunciation;
 import com.lingosphinx.dictionary.domain.Word;
 import com.lingosphinx.dictionary.domain.WordForm;
 import com.lingosphinx.dictionary.dto.LexemeDto;
@@ -13,6 +14,7 @@ import com.lingosphinx.dictionary.mapper.LexemeMapper;
 import com.lingosphinx.dictionary.repository.FormRepository;
 import com.lingosphinx.dictionary.repository.LexemeRepository;
 import com.lingosphinx.dictionary.repository.PartOfSpeechRepository;
+import com.lingosphinx.dictionary.repository.PronunciationRepository;
 import com.lingosphinx.dictionary.repository.WordRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -24,9 +26,8 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
+import java.util.Objects;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 @Component
 @RequiredArgsConstructor
@@ -37,6 +38,7 @@ public class LexiconImporter {
     private final PartOfSpeechRepository partOfSpeechRepository;
     private final FormRepository formRepository;
     private final WordRepository wordRepository;
+    private final PronunciationRepository pronunciationRepository;
 
     /**
      * Imports one chunk in its own transaction. Referenced parts of speech, forms and words are resolved
@@ -54,10 +56,16 @@ public class LexiconImporter {
 
         var partsOfSpeech = resolvePartsOfSpeech(lexemes);
         var forms = resolveForms(wordForms.stream().map(wordForm -> wordForm.getForm().getName()).collect(Collectors.toSet()));
-        var words = resolveWords(Stream.concat(
-                lexemes.stream().map(lexeme -> lexeme.getWord().getNotation()),
-                wordForms.stream().map(wordForm -> wordForm.getWord().getNotation())
-        ).collect(Collectors.toSet()), lexicon.getLanguage());
+        var pronunciations = resolvePronunciations(wordForms.stream()
+                .map(WordForm::getPronunciation)
+                .filter(Objects::nonNull)
+                .map(Pronunciation::getText)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet()));
+        var incomingWords = new HashMap<Notation, Word>();
+        lexemes.forEach(lexeme -> incomingWords.putIfAbsent(lexeme.getWord().getNotation(), lexeme.getWord()));
+        wordForms.forEach(wordForm -> incomingWords.putIfAbsent(wordForm.getWord().getNotation(), wordForm.getWord()));
+        var words = resolveWords(incomingWords, lexicon.getLanguage());
 
         var lexemeWords = lexemes.stream().map(lexeme -> words.get(lexeme.getWord().getNotation())).distinct().toList();
         var seen = new HashSet<LexemeKey>();
@@ -78,7 +86,7 @@ public class LexiconImporter {
             if (lexeme.getWordForms() != null) {
                 lexeme.setWordForms(
                         lexeme.getWordForms().stream()
-                                .map(wordForm -> resolveWordForm(lexeme, wordForm, words, forms))
+                                .map(wordForm -> resolveWordForm(lexeme, wordForm, words, forms, pronunciations))
                                 .toList()
                 );
             }
@@ -118,22 +126,44 @@ public class LexiconImporter {
         return resolved;
     }
 
-    private Map<Notation, Word> resolveWords(Set<Notation> notations, LanguageCode language) {
+    private Map<String, Pronunciation> resolvePronunciations(Collection<String> texts) {
+        var resolved = new HashMap<String, Pronunciation>();
+        pronunciationRepository.findByTextIn(texts).forEach(pronunciation -> resolved.put(pronunciation.getText(), pronunciation));
+        var missing = texts.stream()
+                .filter(text -> !resolved.containsKey(text))
+                .map(text -> Pronunciation.builder().text(text).build())
+                .toList();
+        pronunciationRepository.saveAll(missing).forEach(pronunciation -> resolved.put(pronunciation.getText(), pronunciation));
+        return resolved;
+    }
+
+    private Map<Notation, Word> resolveWords(Map<Notation, Word> incoming, LanguageCode language) {
         var resolved = new HashMap<Notation, Word>();
-        wordRepository.findByNotationInAndLanguage(notations, language).forEach(word -> resolved.put(word.getNotation(), word));
-        var missing = notations.stream()
-                .filter(notation -> !resolved.containsKey(notation))
-                .map(notation -> Word.builder().notation(notation).language(language).build())
+        wordRepository.findByNotationInAndLanguage(incoming.keySet(), language).forEach(word -> {
+            var frequency = incoming.get(word.getNotation()).getFrequency();
+            if (frequency != null) {
+                word.setFrequency(frequency);
+            }
+            resolved.put(word.getNotation(), word);
+        });
+        var missing = incoming.entrySet().stream()
+                .filter(entry -> !resolved.containsKey(entry.getKey()))
+                .map(entry -> Word.builder().notation(entry.getKey()).language(language)
+                        .frequency(entry.getValue().getFrequency()).build())
                 .toList();
         wordRepository.saveAll(missing).forEach(word -> resolved.put(word.getNotation(), word));
         return resolved;
     }
 
-    private WordForm resolveWordForm(Lexeme lexeme, WordForm wordForm, Map<Notation, Word> words, Map<String, Form> forms) {
+    private WordForm resolveWordForm(Lexeme lexeme, WordForm wordForm, Map<Notation, Word> words, Map<String, Form> forms,
+                                     Map<String, Pronunciation> pronunciations) {
         wordForm.setId(null);
         wordForm.setLexeme(lexeme);
         wordForm.setWord(words.get(wordForm.getWord().getNotation()));
         wordForm.setForm(forms.get(wordForm.getForm().getName()));
+        if (wordForm.getPronunciation() != null) {
+            wordForm.setPronunciation(pronunciations.get(wordForm.getPronunciation().getText()));
+        }
         return wordForm;
     }
 

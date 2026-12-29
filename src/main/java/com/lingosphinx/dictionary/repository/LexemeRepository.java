@@ -9,7 +9,9 @@ import com.lingosphinx.dictionary.domain.WordForm;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import jakarta.persistence.QueryHint;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.QueryHints;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -22,6 +24,7 @@ public interface LexemeRepository extends JpaRepository<Lexeme, Long>, JpaSpecif
 
     List<Lexeme> findByLexiconAndWordIn(Lexicon lexicon, Collection<Word> words);
 
+    @QueryHints(@QueryHint(name = "org.hibernate.readOnly", value = "true"))
     List<Lexeme> findByLexiconAndWordNotationIn(Lexicon lexicon, Collection<Notation> notations);
 
     @EntityGraph(attributePaths = {"partOfSpeech", "lexicon"})

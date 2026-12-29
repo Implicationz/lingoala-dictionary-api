@@ -23,12 +23,16 @@ public class WordFormServiceImpl implements WordFormService {
     private final WordFormRepository wordFormRepository;
     private final WordFormMapper wordFormMapper;
     private final WordResolver wordResolver;
+    private final PronunciationResolver pronunciationResolver;
 
     @Override
     public WordFormDto create(WordFormDto wordFormDto) {
         var wordForm = wordFormMapper.toEntity(wordFormDto);
         if (wordFormDto.getWord() != null) {
             wordForm.setWord(wordResolver.resolve(wordFormDto.getWord().getNotation()));
+        }
+        if (wordFormDto.getPronunciation() != null) {
+            wordForm.setPronunciation(pronunciationResolver.resolve(wordFormDto.getPronunciation().getText()));
         }
         var savedWordForm = wordFormRepository.save(wordForm);
         log.info("WordForm created with id: {}", savedWordForm.getId());
@@ -68,6 +72,9 @@ public class WordFormServiceImpl implements WordFormService {
         wordFormMapper.updateEntityFromDto(wordFormDto, existingWordForm);
         if (wordFormDto.getWord() != null) {
             existingWordForm.setWord(wordResolver.resolve(wordFormDto.getWord().getNotation()));
+        }
+        if (wordFormDto.getPronunciation() != null) {
+            existingWordForm.setPronunciation(pronunciationResolver.resolve(wordFormDto.getPronunciation().getText()));
         }
         log.info("WordForm updated with id: {}", id);
         return wordFormMapper.toDto(existingWordForm);
